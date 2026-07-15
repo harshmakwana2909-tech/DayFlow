@@ -1,0 +1,11 @@
+import 'dotenv/config';
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+import User from '../models/User.js';
+await mongoose.connect(process.env.MONGODB_URI);
+const email = process.env.MANAGER_EMAIL?.toLowerCase();
+if (!email || !process.env.MANAGER_PASSWORD) throw new Error('Set MANAGER_EMAIL and MANAGER_PASSWORD in .env');
+const password = await bcrypt.hash(process.env.MANAGER_PASSWORD, 12);
+await User.findOneAndUpdate({ email }, { employeeId: 'MGR-001', name: process.env.MANAGER_NAME || 'Dayflow Manager', email, password, role: 'management', isVerified: true }, { upsert: true, new: true, setDefaultsOnInsert: true });
+console.log('Management account created or updated.');
+await mongoose.disconnect();
